@@ -1,0 +1,608 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Palette — "Palesun Yellow / Uniform Blue". Single fixed DARK theme.
+   Uniform Blue   #0C1E29  — the ground, and every surface cut from it
+   Palesun Yellow #FFFE15  — the light: accent fills, player X, focus
+
+   Two hues, nothing else. Every surface, hairline and secondary type is a
+   tint or shade of the same two — the pale type is Uniform Blue lifted, not
+   white, so even the quietest text still belongs to the palette.
+
+   The luxury here is *restraint in the yellow*. #FFFE15 at any size stops
+   being precious and starts being a warning label, so it is rationed: one
+   accent control per screen, the marks, the focus ring, and a whisper of
+   warmth in the corners. Everything else is blue doing the work.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --sun: #fffe15;
+  --deep: #0c1e29;
+
+  --bg: var(--deep); /* Uniform Blue ground */
+  --panel: #162936; /* raised card — Uniform Blue lifted toward the light */
+  --panel-2: #0a1922; /* recessed: inputs, inactive — Uniform Blue sunk */
+  --text: #e6f1f8; /* Uniform Blue at its palest: cold, not white */
+  --muted: #8fa9b8; /* the same blue held back for secondary type */
+  --border: #23394a; /* Uniform Blue lifted just enough to draw a line */
+
+  /* Game surfaces */
+  --chip: #162936;
+  --chip-2: #0a1922;
+  --chip-text: #e6f1f8;
+  --chip-muted: #8fa9b8;
+
+  /* On a dark ground the marks are lights, not inks — one warm, one cold,
+     which is the whole palette playing the two players against each other. */
+  --x: var(--sun); /* player X */
+  --o: #e6f1f8; /* player O — the pale blue */
+  --accent: var(--sun);
+  --on-accent: var(--deep); /* Uniform Blue type on Palesun fills */
+
+  /* Bevel edges. Light catches the top of a raised form and the bottom of a
+     recessed one; the opposite edge takes the shade. Inverted from a light
+     theme: the highlight is a thin cold sheen, the shade is near-void. */
+  --edge-light: rgba(230, 241, 248, 0.14);
+  --edge-dark: #050e15;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-chip: var(--chip);
+  --color-chip-2: var(--chip-2);
+  --color-chip-text: var(--chip-text);
+  --color-chip-muted: var(--chip-muted);
+  --color-x: var(--x);
+  --color-o: var(--o);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-sun: var(--sun);
+  --color-deep: var(--deep);
+  /* The primary takes running text, controls and labels alike. The previous
+     pairing had to hand small tracked caps to the secondary because a hairline
+     serif broke up at that size; a monoline geometric does not, so controls go
+     back to the primary where the brief puts them. */
+  --font-sans: var(--font-display);
+  --font-ui: var(--font-display);
+  --font-display: var(--font-display);
+  --font-caption: var(--font-caption);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  /* Uniform Blue ground, warmed by a Palesun bloom overhead and a second,
+     fainter one low and to the right — the room lit by a single lamp just
+     out of frame. Both are held under 6%: a suggestion of gold on deep
+     lacquer, never a glow you could name. */
+  background:
+    radial-gradient(1200px 760px at 50% -22%, rgba(255, 254, 21, 0.055), transparent 70%),
+    radial-gradient(820px 600px at 94% 110%, rgba(255, 254, 21, 0.035), transparent 70%),
+    radial-gradient(900px 700px at 4% 96%, rgba(230, 241, 248, 0.03), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  /* The primary carries running text. Large x-height and wide round bowls, so
+     it comes back down from the serif's size — this face reads a full step
+     bigger than Cormorant did at the same value. Weight 500 keeps the monoline
+     stroke solid on the dark ground without going bold. */
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.55;
+  /* Player names are free text up to 20 characters and land inside headings
+     ("Konstantinopolisssss, pick your side"). A single unbreakable word wider
+     than the card paints straight past the viewport edge — the element box
+     stays put, so only the document's scrollWidth gives it away. break-word
+     rather than anywhere: it only breaks when the word would otherwise
+     overflow, leaving normal wrapping untouched. */
+  overflow-wrap: break-word;
+}
+
+/* Controls, micro-labels and numerals. Same primary as everything else; the
+   class stays as the single place to tune tracking for small caps, which a
+   geometric face needs more of than a serif — its round forms close up and
+   start to read as a row of circles when set tight. */
+.font-ui {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+/* Game marks (X / O) — the primary at 700. This is the geometry the whole
+   board wants: the O is a true circle rather than an oval, and the X two
+   straight strokes crossing at the centre. Bold, because a monoline face has
+   no stroke modulation to give the mark weight — the weight axis is the only
+   thing that makes it read as a piece rather than a letter. */
+.font-mark {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Headline face — the primary, lowercase, as the reference sets its title.
+   Lowercase is where this construction shows: the single-storey 'a', the
+   circular 'o', the straight-sided 'u'. Caps would flatten all three into
+   plain geometry. Tracking stays a touch positive because round bowls set
+   tight visually collide, and leading is tightened to 1.12 since the face has
+   short ascenders and descenders. */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.005em;
+  line-height: 1.12;
+}
+/* No font-size here on purpose: it would beat Tailwind's text-* utilities
+   (unlayered CSS outranks them). Sizes are set per-usage. */
+
+/* The secondary in the reference's exact configuration: Futura set small, in
+   caps, tracked wide, sitting directly beneath the primary. Wide-tracked
+   geometric caps is the setting that face is known for, and the one the
+   reference demonstrates — so unlike the previous pairing, this one does take
+   the uppercase. */
+.font-support {
+  font-family: var(--font-caption), system-ui, sans-serif;
+  font-style: normal;
+  /* 500, not 400 — one step, which at this tracking is the most the caption
+     can take before it stops reading as a caption. */
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+}
+
+/* ── Backdrop ─────────────────────────────────────────────────
+   Sits at z-index -1: above the ground gradient (which propagates to the
+   viewport canvas) and below every screen. Fixed, so phase transitions slide
+   over a stationary room rather than dragging it along.
+   ───────────────────────────────────────────────────────────── */
+.ttt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ttt-backdrop__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* The lattice draws itself once on load — the board being ruled out before
+   the first move. 1600 comfortably exceeds the longest stroke. */
+.ttt-lattice line {
+  opacity: 0.55;
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: ttt-rule 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ttt-rule {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Marks breathe on long, mutually prime-ish periods so the field never
+   visibly loops. Negative delays start them mid-phase, not in unison. */
+.ttt-float {
+  animation: ttt-float var(--dur, 24s) ease-in-out infinite;
+}
+
+@keyframes ttt-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--dy, -10px));
+  }
+}
+
+.ttt-mark {
+  /* Fades up after the lattice lands, so the room assembles in order. */
+  animation: ttt-settle 1.8s 1.1s ease-out backwards;
+}
+/* Lifted a touch from the cream-ground values: yellow laid thinly over blue
+   goes muddy before it goes faint, so it needs enough alpha to still read as
+   warm. Both stay well under anything you would call a pattern. */
+.ttt-mark--x {
+  stroke: var(--x);
+  opacity: 0.1;
+}
+.ttt-mark--o {
+  stroke: var(--o);
+  opacity: 0.08;
+}
+
+@keyframes ttt-settle {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttt-lattice line {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .ttt-float,
+  .ttt-mark {
+    animation: none;
+  }
+}
+
+/* ── Coin toss ────────────────────────────────────────────────
+   A struck disc, tossed on the X axis the way a real coin is. Each face is a
+   solid material in one of the two palette hues — Palesun obverse, Uniform
+   Blue reverse — so which side is up reads instantly, even mid-spin.
+   ───────────────────────────────────────────────────────────── */
+.coin-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 168px;
+  perspective: 1200px;
+}
+
+.coin {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  transform-style: preserve-3d;
+  animation: coin-toss 2.4s cubic-bezier(0.25, 0.5, 0.3, 1) forwards;
+}
+
+/* Five turns, thrown up and caught. The landing angle comes from --coin-end,
+   set per-toss, so the face that finishes upward is decided before the first
+   frame is drawn. */
+@keyframes coin-toss {
+  0% {
+    transform: translateY(0) rotateX(0deg);
+  }
+  45% {
+    transform: translateY(-120px) rotateX(900deg);
+  }
+  100% {
+    transform: translateY(0) rotateX(var(--coin-end, 1800deg));
+  }
+}
+
+.coin__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 10px, not 14: with border-box the 2px rim and this padding both come out
+     of the 132px disc, so every pixel here is width a struck name loses.
+     132 − 4 rim − 20 padding = 108px of usable line. */
+  padding: 0 10px;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  text-align: center;
+}
+
+/* Obverse — struck in Palesun. The one moment in the app where the yellow is
+   allowed to take a whole surface, which is exactly why the toss lands. */
+.coin__face--heads {
+  background: linear-gradient(180deg, #ffff7d 0%, var(--sun) 48%, #b9b80e 100%);
+  border: 2px solid #6e6d08;
+  color: var(--deep);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 6px rgba(12, 30, 41, 0.14),
+    inset 0 -4px 7px rgba(90, 89, 6, 0.4),
+    0 12px 26px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* Reverse — the same disc cast in Uniform Blue, rimmed in Palesun so the two
+   faces are unmistakable mid-spin. Pre-rotated to sit back-to-back with the
+   obverse and read upright when it finishes on top. */
+.coin__face--tails {
+  transform: rotateX(180deg);
+  background: linear-gradient(180deg, #1d3444 0%, #142a38 48%, #050e15 100%);
+  border: 2px solid var(--sun);
+  color: var(--sun);
+  box-shadow:
+    inset 0 2px 0 rgba(230, 241, 248, 0.16),
+    inset 0 0 0 6px rgba(255, 254, 21, 0.1),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.55),
+    0 12px 26px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* A name struck on a coin — the primary in caps, since a name is a name and
+   the brief puts those on the primary face. Tracking is pulled back from the
+   .font-ui default: on a 132px disc every thousandth of an em is width that
+   a long name does not have to spare. */
+.coin__name {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.coin-result {
+  animation: ttt-settle 0.5s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Not `animation: none` — the result is announced on animationend, and that
+     event still has to fire. The toss simply resolves instantly. */
+  .coin {
+    animation-duration: 1ms;
+  }
+  .coin-result {
+    animation: none;
+  }
+}
+
+/* ── Flow sweep ───────────────────────────────────────────────
+   The Start button's hover effect, as a class any control can wear: an
+   oversized circle parked off the bottom-right corner slides over the face,
+   flipping the label colour with it. Kept as CSS (not a wrapper component) so
+   each button keeps its own internal layout — stacked cards included.
+
+   .flow-btn        blue control  → sweeps Palesun, label goes Uniform Blue
+   .flow-btn-invert Palesun fill  → sweeps Blue,    label goes Palesun
+   ───────────────────────────────────────────────────────────── */
+.flow-btn {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  transition:
+    transform 500ms,
+    color 500ms,
+    background-color 500ms,
+    border-color 500ms;
+}
+
+.flow-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 100%;
+  transform: translate(150%, 150%) scale(2.5);
+  transition: transform 1000ms;
+  background: var(--accent);
+}
+
+/* Hover only — deliberately NOT :focus-visible.
+   Browsers match :focus-visible on *programmatic* focus, because they cannot
+   attribute it to a pointer. Every autoFocus in this app therefore latched the
+   sweep into its "in" position the moment the screen mounted, and nothing ever
+   took it out again: the control sat covered in the sweep colour with the
+   pointer nowhere near it. Whether it happened depended on the focus modality
+   the browser inferred, which is what made it look intermittent.
+   Keyboard focus is indicated by the :focus-visible outline ring at the foot
+   of this file, which is the job that ring already exists to do. */
+.flow-btn:hover:not(:disabled)::before {
+  transform: translate(0%, 0%) scale(2.5);
+}
+
+.flow-btn:hover:not(:disabled) {
+  color: var(--on-accent);
+  transform: scale(1.05);
+}
+
+/* Nested labels (card titles, captions) carry their own colour — pull them
+   along with the sweep so nothing is left unreadable on the new fill. Bound to
+   hover for the same reason as the sweep above: the colour flip only makes
+   sense while the fill it is compensating for is actually there. */
+.flow-btn:hover:not(:disabled) * {
+  color: inherit;
+  transition: color 500ms;
+}
+
+.flow-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Inverted: for controls already filled Palesun — these sweep to Uniform Blue
+   and flip their label yellow, the reference's two cards in one gesture. */
+.flow-btn-invert::before {
+  background: var(--deep);
+}
+
+/* Hover only, and this one matters most: the label going Palesun on a button
+   that is already filled Palesun is only readable because the Blue sweep has
+   arrived underneath it. Firing it on focus without the sweep would leave
+   yellow type on a yellow fill. */
+.flow-btn-invert:hover:not(:disabled) {
+  color: var(--sun);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-btn,
+  .flow-btn::before {
+    transition: none;
+  }
+  .flow-btn:hover:not(:disabled),
+  .flow-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ── Skeuomorphic material ────────────────────────────────────
+   One light source, fixed high and slightly forward. Every surface is
+   modelled against it: raised things catch a highlight on their top edge and
+   cast a shadow below; recessed things do the exact inverse. No blur, no
+   transparency — these are solid materials, not glass.
+   ───────────────────────────────────────────────────────────── */
+
+/* Raised panel — a card lying on the Uniform Blue ground. The top edge takes
+   a cold sheen; the bottom sinks toward the void the card casts onto. */
+.skeu-raised {
+  background: linear-gradient(180deg, #1d3444 0%, #162937 48%, #0a1922 100%);
+  border: 1px solid var(--edge-dark);
+  border-top-color: var(--edge-light);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 241, 248, 0.1),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 18px 40px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* Recessed well — stamped into the surface. Inverted lighting. */
+.skeu-inset {
+  background: linear-gradient(180deg, #071219 0%, #0a1922 55%, #10222e 100%);
+  border: 1px solid var(--edge-dark);
+  border-bottom-color: var(--edge-light);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 0 rgba(230, 241, 248, 0.07);
+}
+
+/* Latched control — a recessed well that has been *chosen*, as opposed to one
+   that is merely recessed. Deeper socket, Palesun rim doubled, and a wash of
+   the same yellow in the floor, so a picked card is unmistakable beside an
+   unpicked one without adding anything new to the layout. */
+.skeu-latched {
+  background: linear-gradient(180deg, #060f16 0%, #0b1c26 55%, #122633 100%);
+  border: 2px solid var(--accent);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.7),
+    inset 0 0 22px rgba(255, 254, 21, 0.07),
+    inset 0 -1px 0 rgba(230, 241, 248, 0.08),
+    0 0 0 3px rgba(255, 254, 21, 0.12);
+}
+
+/* A recessed field being typed into takes a Palesun rim, so the active input
+   is identifiable from the shape of the card alone. */
+input.skeu-inset:focus {
+  border-color: var(--accent);
+}
+
+/* Empty board cell — a shallow socket waiting for a piece. */
+.skeu-socket {
+  background: linear-gradient(180deg, #06121a 0%, #0a1a24 60%, #102330 100%);
+  border: 1px solid var(--edge-dark);
+  border-bottom-color: var(--edge-light);
+  box-shadow:
+    inset 0 4px 9px rgba(0, 0, 0, 0.66),
+    inset 0 -1px 0 rgba(230, 241, 248, 0.07);
+}
+
+/* Filled board cell — a piece seated proud of the board. */
+.skeu-tile {
+  background: linear-gradient(180deg, #20394a 0%, #182d3c 50%, #0c1c26 100%);
+  border: 1px solid var(--edge-dark);
+  border-top-color: var(--edge-light);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 241, 248, 0.12),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+    0 2px 3px rgba(0, 0, 0, 0.45),
+    0 10px 20px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* Raised control. Pairs with .flow-btn, which supplies the sweep. */
+.skeu-btn {
+  background: linear-gradient(180deg, #1f3747 0%, #172c3a 52%, #0b1b25 100%);
+  border: 1px solid var(--edge-dark);
+  border-top-color: var(--edge-light);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 241, 248, 0.12),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+    0 2px 3px rgba(0, 0, 0, 0.42),
+    0 10px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* Palesun-filled control — same modelling, cast in yellow. The only fully
+   saturated surface on a screen, which is what makes it read as the way out. */
+.skeu-btn-accent {
+  background: linear-gradient(180deg, #ffff6b 0%, var(--sun) 52%, #c2c10f 100%);
+  border: 1px solid #6e6d08;
+  border-top-color: rgba(255, 255, 255, 0.5);
+  /* No `color` here on purpose: it is unlayered and would outrank every
+     text-* utility AND the .flow-btn-invert:hover flip below it, leaving
+     Palesun type on the Palesun sweep. Callers set text-on-accent. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(90, 89, 6, 0.42),
+    0 2px 3px rgba(0, 0, 0, 0.45),
+    0 12px 24px -10px rgba(255, 254, 21, 0.3);
+}
+
+/* Inactive Palesun control. A faded yellow reads as a broken fill; an unfilled
+   well reads as "not yet". Same footprint, no colour left to misjudge. */
+.skeu-btn-accent:disabled {
+  background: linear-gradient(180deg, #071219 0%, #0a1922 55%, #10222e 100%);
+  border-color: var(--edge-dark);
+  border-top-color: var(--edge-dark);
+  color: var(--muted);
+  cursor: not-allowed;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 0 rgba(230, 241, 248, 0.06);
+}
+
+/* Press: the control travels down and its cast shadow collapses. */
+.skeu-btn:active:not(:disabled),
+.skeu-btn-accent:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 0 rgba(230, 241, 248, 0.08);
+}
+
+.skeu-btn-accent:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 8px rgba(70, 69, 4, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* The marks now carry a bloom — the reverse of the call made on the cream
+   ground, and the right one here. On Uniform Blue a flat glyph reads as a
+   sticker; a light source reads as a lit object. Held low and taken from
+   currentColor, so X blooms warm, O blooms cold, and neither tips into neon. */
+.font-mark {
+  text-shadow: 0 0 24px color-mix(in srgb, currentColor 38%, transparent);
+}
+
+/* Winning cells gently pulse. */
+@keyframes winpulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.win-cell {
+  animation: winpulse 0.9s ease-in-out infinite;
+}
+
+/* Loss treatment: a short shake. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+/* Focus ring for keyboard users. A single 2px Palesun ring, offset clear of
+   the control's own border so the two never read as a doubled outline. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-cell,
+  .shake {
+    animation: none;
+  }
+}
