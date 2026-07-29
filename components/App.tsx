@@ -12,11 +12,15 @@ import { NameEntry } from './screens/NameEntry';
 import { ModeSelect } from './screens/ModeSelect';
 import { CoinToss } from './screens/CoinToss';
 import { SideSelect } from './screens/SideSelect';
+import { Rules } from './screens/Rules';
 import { GameScreen } from './game/GameScreen';
 
 /* Mode is chosen first — it decides how many names the next screen asks for,
    so asking for names ahead of it would mean coming back for another. */
-type Phase = 'intro' | 'mode' | 'names' | 'toss' | 'side' | 'game';
+/* 'rules' sits between the side pick and the board: symbols are settled, but
+   no move is possible until it is dismissed. There is no transition from
+   'side' straight to 'game'. */
+type Phase = 'intro' | 'mode' | 'names' | 'toss' | 'side' | 'rules' | 'game';
 
 export function App() {
   const [phase, setPhase] = useState<Phase>('intro');
@@ -50,12 +54,14 @@ export function App() {
     chooserSymbol,
   };
 
-  // cpu: coin toss decides who starts, independent of symbol. pvp: X starts.
-  const beginGame = (symbol: Player) => {
+  /* Locks in the symbol and who opens, then stops at the rules rather than the
+     board. cpu: a coin toss decides who starts, independent of symbol.
+     pvp: X starts. */
+  const prepareGame = (symbol: Player) => {
     setChooserSymbol(symbol);
     setStartingPlayer(mode === 'cpu' ? (Math.random() < 0.5 ? 'X' : 'O') : 'X');
     setRound((r) => r + 1);
-    setPhase('game');
+    setPhase('rules');
   };
 
   const handleGameEnd = (status: Status) => {
@@ -130,8 +136,18 @@ export function App() {
           <SideSelect
             chooserName={mode === 'cpu' ? p1Name || 'You' : chooser}
             hint={mode === 'pvp' ? `${nonChooser} takes the other side.` : undefined}
-            onSelect={beginGame}
+            onSelect={prepareGame}
             onBack={() => setPhase(mode === 'pvp' ? 'toss' : 'names')}
+          />
+        );
+      case 'rules':
+        return (
+          <Rules
+            nameX={nameFor('X')}
+            nameO={nameFor('O')}
+            startingPlayer={startingPlayer}
+            onStart={() => setPhase('game')}
+            onBack={() => setPhase('side')}
           />
         );
       case 'game':
